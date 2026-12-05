@@ -17,7 +17,33 @@ const btnConfirmarModal = document.getElementById('btn-confirmar-modal');
 const textoSucesso = document.getElementById('texto-sucesso');
 const btnFecharSucesso = document.getElementById('btn-fechar-sucesso');
 
+const btnTema = document.getElementById('btn-tema');
+const iconeTema = document.getElementById('icone-tema');
+const textoTema = document.getElementById('texto-tema');
+
 let presenteSelecionado = null;
+
+function inicializarTema() {
+    const temaSalvo = localStorage.getItem('tema-casamento');
+    if (temaSalvo === 'escuro') {
+        document.body.classList.add('dark-mode');
+        iconeTema.textContent = '☀';
+        textoTema.textContent = 'Modo Claro';
+    }
+}
+
+function alternarTema() {
+    const isDark = document.body.classList.toggle('dark-mode');
+    if (isDark) {
+        iconeTema.textContent = '☀';
+        textoTema.textContent = 'Modo Claro';
+        localStorage.setItem('tema-casamento', 'escuro');
+    } else {
+        iconeTema.textContent = '☾';
+        textoTema.textContent = 'Modo Escuro';
+        localStorage.setItem('tema-casamento', 'claro');
+    }
+}
 
 async function carregarPresentes() {
     try {
@@ -82,7 +108,7 @@ async function carregarPresentes() {
 
     } catch (er) {
         console.error("Erro ao buscar presentes:", er);
-        loadingElement.innerHTML = `<p style="color: #C0392B; font-weight: 400;">Não foi possível carregar a lista. Por favor, tente novamente mais tarde.</p>`;
+        loadingElement.innerHTML = `<p style="color: #D9534F; font-weight: 400;">Não foi possível carregar a lista. Por favor, tente novamente mais tarde.</p>`;
     }
 }
 
@@ -154,6 +180,7 @@ async function confirmarReserva() {
     }
 }
 
+btnTema.addEventListener('click', alternarTema);
 btnCancelarModal.addEventListener('click', fecharModal);
 btnConfirmarModal.addEventListener('click', confirmarReserva);
 btnFecharSucesso.addEventListener('click', fecharModal);
@@ -170,4 +197,7 @@ modalOverlay.addEventListener('click', (e) => {
     }
 });
 
-document.addEventListener('DOMContentLoaded', carregarPresentes);
+document.addEventListener('DOMContentLoaded', () => {
+    inicializarTema();
+    carregarPresentes();
+});
