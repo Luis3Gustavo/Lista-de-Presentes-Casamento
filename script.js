@@ -1,8 +1,23 @@
-// CONFIGURAÇÃO DA PLANILHA (Substitua pela sua URL do SheetDB quando criar a sua própria)
 const API_URL = "https://sheetdb.io/api/v1/u1wlzy3y54ge6"; 
+
+const PASTA_IMAGENS = "./imagens/"; 
+const IMAGEM_PADRAO = "./imagens/sem-foto.jpg"; 
 
 const listaContainer = document.getElementById('lista-presentes');
 const loadingElement = document.getElementById('loading');
+
+const modalOverlay = document.getElementById('modal-overlay');
+const modalEtapaForm = document.getElementById('modal-etapa-form');
+const modalEtapaSucesso = document.getElementById('modal-etapa-sucesso');
+const modalNomePresente = document.getElementById('modal-nome-presente');
+const inputNomeConvidado = document.getElementById('input-nome-convidado');
+const erroNome = document.getElementById('erro-nome');
+const btnCancelarModal = document.getElementById('btn-cancelar-modal');
+const btnConfirmarModal = document.getElementById('btn-confirmar-modal');
+const textoSucesso = document.getElementById('texto-sucesso');
+const btnFecharSucesso = document.getElementById('btn-fechar-sucesso');
+
+let presenteSelecionado = null;
 
 async function carregarPresentes() {
     try {
@@ -15,40 +30,50 @@ async function carregarPresentes() {
             const card = document.createElement('div');
             card.className = "presente-card";
             
-            const jaReservado = item.status && item.status.toLowerCase() === 'reservado';
+            const jaReservado = item.status && item.status.toLowerCase().trim() === 'reservado';
             
-            let botaoHTML = '';
-            if (jaReservado) {
-                botaoHTML = `
-                    <button disabled class="btn-indisponivel">
-                        Já Escolhido &hearts;
-                    </button>
-                `;
-            } else {
-                botaoHTML = `
-                    <button onclick="reservarPresente('${item.id}', '${item.presente}')" class="btn-presentear">
-                        Presentear
-                    </button>
-                `;
+            let imagemUrl = IMAGEM_PADRAO;
+            if (item.imagem && item.imagem.trim() !== "") {
+                const valorImagem = item.imagem.trim();
+                if (valorImagem.startsWith('http://') || valorImagem.startsWith('https://')) {
+                    imagemUrl = valorImagem;
+                } else {
+                    imagemUrl = `${PASTA_IMAGENS}${valorImagem}`;
+                }
             }
-
-            const imagemUrl = item.imagem && item.imagem.trim() !== "" ? item.imagem : "https://unsplash.com";
 
             card.innerHTML = `
                 <div>
                     <div class="container-imagem">
-                        <img src="${imagemUrl}" alt="${item.presente}" class="${jaReservado ? 'reservado-img' : ''}">
+                        <img 
+                            src="${imagemUrl}" 
+                            alt="${item.presente}" 
+                            class="${jaReservado ? 'reservado-img' : ''}"
+                            onerror="this.onerror=null; this.src='${IMAGEM_PADRAO}';"
+                        >
                         ${jaReservado ? '<span class="tag-reservado">Reservado</span>' : ''}
                     </div>
                     <div class="titulo-presente">
                         <h3>${item.presente}</h3>
                     </div>
                 </div>
-                <div class="container-botao">
-                    ${botaoHTML}
-                </div>
+                <div class="container-botao"></div>
             `;
-            
+
+            const containerBotao = card.querySelector('.container-botao');
+            const botao = document.createElement('button');
+
+            if (jaReservado) {
+                botao.disabled = true;
+                botao.className = 'btn-indisponivel';
+                botao.innerHTML = 'Já Escolhido &hearts;';
+            } else {
+                botao.className = 'btn-presentear';
+                botao.textContent = 'Presentear';
+                botao.addEventListener('click', () => abrirModalReserva(item.id, item.presente));
+            }
+
+            containerBotao.appendChild(botao);
             listaContainer.appendChild(card);
         });
 
@@ -57,41 +82,92 @@ async function carregarPresentes() {
 
     } catch (er) {
         console.error("Erro ao buscar presentes:", er);
-        loadingElement.innerHTML = `<p style="color: red; font-weight: 300;">Não foi possível carregar a lista. Por favor, tente novamente mais tarde.</p>`;
+        loadingElement.innerHTML = `<p style="color: #C0392B; font-weight: 400;">Não foi possível carregar a lista. Por favor, tente novamente mais tarde.</p>`;
     }
 }
 
-async function reservarPresente(id, nomePresente) {
-    const confirmar = confirm(`Você deseja escolher o presente: "${nomePresente}"?\n\nAo confirmar, ele será reservado para você.`);
-    if (!confirmar) return;
+function abrirModalReserva(id, nomePresente) {
+    presenteSelecionado = { id, nome: nomePresente };
+    
+    modalNomePresente.textContent = nomePresente;
+    inputNomeConvidado.value = '';
+    erroNome.classList.add('hidden');
+    btnConfirmarModal.disabled = false;
+    btnConfirmarModal.textContent = 'Confirmar Reserva';
+    
+    modalEtapaForm.classList.remove('hidden');
+    modalEtapaSucesso.classList.add('hidden');
+    modalOverlay.classList.remove('hidden');
+    
+    setTimeout(() => inputNomeConvidado.focus(), 100);
+}
 
-    loadingElement.classList.remove('hidden');
-    listaContainer.classList.add('hidden');
+function fecharModal() {
+    modalOverlay.classList.add('hidden');
+    presenteSelecionado = null;
+}
+
+async function confirmarReserva() {
+    if (!presenteSelecionado) return;
+
+    const nomeConvidado = inputNomeConvidado.value.trim();
+
+    if (nomeConvidado === '') {
+        erroNome.classList.remove('hidden');
+        inputNomeConvidado.focus();
+        return;
+    }
+
+    erroNome.classList.add('hidden');
+    btnConfirmarModal.disabled = true;
+    btnConfirmarModal.textContent = 'Reservando...';
 
     try {
-        const resposta = await fetch(`${API_URL}/id/${id}`, {
+        const resposta = await fetch(`${API_URL}/id/${presenteSelecionado.id}`, {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                status: 'reservado'
+                status: 'reservado',
+                "reservado por": nomeConvidado
             })
         });
 
         if (resposta.ok) {
-            alert(`Muito obrigado! O presente "${nomePresente}" foi reservado com sucesso.`);
+            textoSucesso.innerHTML = `Muito obrigado, <strong>${nomeConvidado}</strong>! O presente <strong>"${presenteSelecionado.nome}"</strong> foi reservado com sucesso para vocês.`;
+            modalEtapaForm.classList.add('hidden');
+            modalEtapaSucesso.classList.remove('hidden');
+            
+            carregarPresentes();
         } else {
-            alert("Ocorreu um erro ao reservar o presente. Tente novamente.");
+            alert("Ocorreu um erro ao reservar o presente. Por favor, tente novamente.");
+            btnConfirmarModal.disabled = false;
+            btnConfirmarModal.textContent = 'Confirmar Reserva';
         }
-        
-        carregarPresentes();
 
     } catch (er) {
         console.error("Erro ao reservar presente:", er);
-        alert("Erro de conexão. Tente novamente.");
-        carregarPresentes();
+        alert("Erro de conexão. Verifique sua internet e tente novamente.");
+        btnConfirmarModal.disabled = false;
+        btnConfirmarModal.textContent = 'Confirmar Reserva';
     }
 }
+
+btnCancelarModal.addEventListener('click', fecharModal);
+btnConfirmarModal.addEventListener('click', confirmarReserva);
+btnFecharSucesso.addEventListener('click', fecharModal);
+
+inputNomeConvidado.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        confirmarReserva();
+    }
+});
+
+modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay && !btnConfirmarModal.disabled) {
+        fecharModal();
+    }
+});
 
 document.addEventListener('DOMContentLoaded', carregarPresentes);

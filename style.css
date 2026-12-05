@@ -1,4 +1,3 @@
-/* Configuração Geral */
 * {
     margin: 0;
     padding: 0;
@@ -41,8 +40,8 @@ header h1 {
 }
 
 .linha-divisoria {
-    width: 64px;
-    height: 1px;
+    width: 140px;
+    height: 2px;
     background-color: #9A8470;
     margin: 24px auto;
 }
@@ -50,12 +49,11 @@ header h1 {
 header p {
     font-size: 0.95rem;
     color: #70665C;
-    max-width: 450px;
+    max-width: 800px;
     margin: 0 auto;
     line-height: 1.6;
 }
 
-/* Área dos Presentes (Grid) */
 main {
     max-width: 1100px;
     width: 100%;
@@ -85,7 +83,6 @@ main {
     100% { transform: rotate(360deg); }
 }
 
-/* Grid de Cards */
 #lista-presentes {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -96,7 +93,6 @@ main {
     display: none !important;
 }
 
-/* Estilo do Card de Presente */
 .presente-card {
     background-color: #ffffff;
     border: 1px solid #EAE5DF;
@@ -158,7 +154,6 @@ main {
     padding: 0 20px 20px 20px;
 }
 
-/* Botões */
 .btn-presentear {
     width: 100%;
     background-color: #4A3E3D;
@@ -178,6 +173,11 @@ main {
     background-color: #5C4E4D;
 }
 
+.btn-presentear:disabled {
+    background-color: #9A8470;
+    cursor: wait;
+}
+
 .btn-indisponivel {
     width: 100%;
     background-color: #EAE5DF;
@@ -192,7 +192,135 @@ main {
     border-radius: 4px;
 }
 
-/* Rodapé */
+/* Estilos do Modal */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(74, 62, 61, 0.6);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+}
+
+.modal-box {
+    background-color: #ffffff;
+    border: 1px solid #EAE5DF;
+    border-radius: 8px;
+    max-width: 440px;
+    width: 100%;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    animation: modalFadeIn 0.25s ease;
+}
+
+@keyframes modalFadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-box h3 {
+    font-size: 1.5rem;
+    color: #4A3E3D;
+    font-weight: 400;
+    margin-bottom: 8px;
+}
+
+.destaque-presente {
+    font-size: 1.05rem;
+    color: #9A8470;
+    font-style: italic;
+    margin-bottom: 24px;
+}
+
+.campo-form {
+    text-align: left;
+    margin-bottom: 24px;
+}
+
+.campo-form label {
+    display: block;
+    font-size: 0.85rem;
+    color: #70665C;
+    margin-bottom: 8px;
+}
+
+.campo-form input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #DCD4CB;
+    border-radius: 4px;
+    font-size: 0.95rem;
+    color: #333333;
+    background-color: #FBF9F6;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+.campo-form input:focus {
+    border-color: #9A8470;
+    background-color: #ffffff;
+}
+
+.msg-erro {
+    display: block;
+    color: #C0392B;
+    font-size: 0.8rem;
+    margin-top: 6px;
+}
+
+.modal-botoes {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-secundario {
+    width: 100%;
+    background-color: transparent;
+    color: #70665C;
+    border: 1px solid #DCD4CB;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    padding: 12px 16px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.3s ease;
+}
+
+.btn-secundario:hover {
+    background-color: #FBF9F6;
+}
+
+.icone-sucesso {
+    font-size: 2.2rem;
+    color: #9A8470;
+    margin-bottom: 8px;
+}
+
+#texto-sucesso {
+    font-size: 0.95rem;
+    color: #4A3E3D;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.aviso-engano {
+    background-color: #FBF9F6;
+    border-left: 3px solid #9A8470;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 0.85rem;
+    color: #70665C;
+    line-height: 1.5;
+    margin-bottom: 24px;
+    border-radius: 0 4px 4px 0;
+}
+
 footer {
     text-align: center;
     padding: 32px;

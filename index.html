@@ -8,31 +8,62 @@
 </head>
 <body>
 
-    <!-- Cabeçalho -->
     <header>
-        <span>Seja bem-vindo à nossa</span>
+        <span>Seja bem-vindo à nossa Lista de Presentes de casamento</span>
         <h1>Keisseane & Luis Gustavo</h1>
         <div class="linha-divisoria"></div>
         <p>
-            A sua presença é o nosso maior presente, mas se desejar nos abençoar com algo para o nosso novo lar, escolha um item abaixo.
+            A sua presença é o nosso maior presente, mas se desejar nos abençoar com algo para o nosso novo lar...
+        </p>
+        <p>
+            A lista é apenas para reservar a compra dos presentes.
+        </p>
+        <p>
+            O local e o valor da compra podem ser escolhidos por vocês.
         </p>
     </header>
 
-    <!-- Seção Principal dos Presentes -->
     <main>
-        <!-- Indicador de Carregamento (Loading) -->
         <div id="loading">
             <div class="spinner"></div>
             <p>Carregando nossa lista com amor...</p>
         </div>
 
-        <!-- Grid onde os presentes serão inseridos via JS -->
         <div id="lista-presentes" class="hidden">
-            <!-- Os cards de presentes entram aqui automaticamente -->
         </div>
     </main>
 
-    <!-- Rodapé -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div id="modal-etapa-form">
+                <h3>Reservar Presente</h3>
+                <p id="modal-nome-presente" class="destaque-presente"></p>
+                
+                <div class="campo-form">
+                    <label for="input-nome-convidado">Por favor, informe seu nome completo:</label>
+                    <input type="text" id="input-nome-convidado" placeholder="Ex: João Silva" autocomplete="name">
+                    <span id="erro-nome" class="msg-erro hidden">Por favor, digite seu nome para continuar.</span>
+                </div>
+
+                <div class="modal-botoes">
+                    <button type="button" id="btn-cancelar-modal" class="btn-secundario">Cancelar</button>
+                    <button type="button" id="btn-confirmar-modal" class="btn-presentear">Confirmar Reserva</button>
+                </div>
+            </div>
+
+            <div id="modal-etapa-sucesso" class="hidden">
+                <div class="icone-sucesso">&hearts;</div>
+                <h3>Presente Reservado!</h3>
+                <p id="texto-sucesso"></p>
+                <div class="aviso-engano">
+                    <strong>Reservou por engano?</strong><br>
+                    Caso tenha selecionado o item errado ou precise alterar sua escolha, por favor entre em contato diretamente com o noivo.
+                </div>
+                <button type="button" id="btn-fechar-sucesso" class="btn-presentear">Voltar para a lista</button>
+            </div>
+        </div>
+    </div>
+
     <footer>
         COM CARINHO, KEISSEANE & LUIS GUSTAVO &copy; 2026
     </footer>
